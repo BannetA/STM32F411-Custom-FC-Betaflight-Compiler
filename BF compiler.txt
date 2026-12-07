@@ -1,0 +1,26 @@
+cd "$HOME"
+
+TAG="2026.6.2"
+BOARD="BLACKPILL"
+FOLDER="/mnt/c/Users/Alper Kaan/Desktop"
+REPO="https://github.com/betaflight/betaflight.git"
+BUILD_DIR="$HOME/betaflight_build"
+
+if [ ! -f "$FOLDER/config.h" ]; then
+  echo "Hata: masaustunde config.h eksik!"
+else
+  rm -rf "$BUILD_DIR"
+  git clone --depth 1 --branch "$TAG" "$REPO" "$BUILD_DIR"
+  cd "$BUILD_DIR"
+
+  make configs
+  make arm_sdk_install
+
+  DEST="src/config/configs/$BOARD"
+  mkdir -p "$DEST"
+  cp "$FOLDER/config.h" "$DEST/"
+
+  make -j"$(nproc)" CONFIG="$BOARD" OPTIONS="USE_ALTITUDE_HOLD"
+
+  cp "$(ls -t obj/*.hex | head -n1)" "$FOLDER/betaflight_${TAG}_${BOARD}_custom.hex"
+fi
